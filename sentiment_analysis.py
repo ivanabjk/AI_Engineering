@@ -1,0 +1,66 @@
+import dotenv
+import os
+from openai import OpenAI
+
+dotenv.load_dotenv()
+
+class Analyzer:
+    def __init__(self):
+        self.llm = OpenAI(
+            api_key=os.getenv('GROQ_API_KEY'),
+            base_url='https://api.groq.com/openai/v1'
+        )
+
+        self.system_message = '''Classify the sentiment of the text as positive, negative or neutral.'''
+
+        self.messages = [
+            {
+                'role': 'system',
+                'content': self.system_message
+            },
+            {
+                'role': 'user',
+                'content': "I absolutely loved this restaurant!"
+            },
+            {
+                'role': 'assistant',
+                'content': "sentiment: positive"
+            },
+            {
+                'role': 'user',
+                'content': "The wait time was way too long."
+            },
+            {
+                'role': 'assistant',
+                'content': "sentiment: negative"
+            },
+            {
+                'role': 'user',
+                'content': "It was an average experience, nothing special."
+            },
+            {
+                'role': 'assistant',
+                'content': "sentiment: neutral"
+            }
+        ]
+
+    def sentiment_analysis(self, text):
+        response = self.llm.chat.completions.create(
+            model ='openai/gpt-oss-20b',
+            temperature=0.1,
+            messages = [
+                *self.messages,
+                {'role': 'user', 'content': text}
+            ],
+        )
+
+        return response.choices[0].message.content
+
+def main():
+    analyzer = Analyzer()
+    user_input = input("Write a text you want to be analyzed:\n")
+    sentiment = analyzer.sentiment_analysis(user_input)
+    print(sentiment)
+
+if __name__ == '__main__':
+    main()
